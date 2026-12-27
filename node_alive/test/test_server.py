@@ -33,8 +33,7 @@ def context() -> Iterator[Context]:
 def server(context: Context) -> Iterator[NodeAliveServer]:
     """Create a server that neglects rviz."""
     node = NodeAliveServer(
-        context=context,
-        parameter_overrides=[Parameter("node_alive/neglect_nodes", Parameter.Type.STRING_ARRAY, ["*rviz*"])],
+        context=context, parameter_overrides=[Parameter("neglect_nodes", Parameter.Type.STRING_ARRAY, ["*rviz*"])]
     )
     yield node
     node.destroy_node()
@@ -73,6 +72,19 @@ def test_parameters_file(context: Context) -> None:
     node = NodeAliveServer(context=context, cli_args=["--ros-args", "--params-file", PARAMETERS_FILE.as_posix()])
     try:
         assert node.neglect_nodes == ["*rviz*", "*dashboard*", "*amigo_teleop*"]
+    finally:
+        node.destroy_node()
+
+
+def test_old_parameter_name_is_ignored(context: Context) -> None:
+    """The ROS 1 name node_alive/neglect_nodes doesn't neglect any node."""
+    node = NodeAliveServer(
+        context=context,
+        parameter_overrides=[Parameter("node_alive/neglect_nodes", Parameter.Type.STRING_ARRAY, ["*rviz*"])],
+    )
+    try:
+        assert node.neglect_nodes == []
+        assert not node.is_neglected_node("/rviz")
     finally:
         node.destroy_node()
 

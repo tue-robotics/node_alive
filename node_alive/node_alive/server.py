@@ -54,7 +54,7 @@ class NodeAliveServer(Node):
     """Track the nodes in the ROS graph and publish their state as diagnostics.
 
     A node is tracked from the moment it is in the graph, or is published on ``check_alive_nodes``, unless it matches
-    one of the ``node_alive/neglect_nodes`` patterns. A tracked node is alive while it is in the graph. Once it was in
+    one of the ``neglect_nodes`` patterns. A tracked node is alive while it is in the graph. Once it was in
     the graph and left it, it is dead. A node that was published but never in the graph did not start.
     """
 
@@ -76,7 +76,7 @@ class NodeAliveServer(Node):
 
         # fn matches of all nodes that need to be neglected
         self.neglect_nodes: list[str] = list(
-            self.declare_parameter("node_alive/neglect_nodes", Parameter.Type.STRING_ARRAY)
+            self.declare_parameter("neglect_nodes", Parameter.Type.STRING_ARRAY)
             .get_parameter_value()
             .string_array_value
         )
@@ -94,7 +94,7 @@ class NodeAliveServer(Node):
         self.timer = self.create_timer(1.0 / self.loop_rate_hz, self.publish_diagnostics)
 
     def is_neglected_node(self, node_name: str) -> bool:
-        """Check whether a node matches one of the ``node_alive/neglect_nodes`` patterns.
+        """Check whether a node matches one of the ``neglect_nodes`` patterns.
 
         Args:
             node_name: Fully qualified name of the node

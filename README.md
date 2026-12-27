@@ -4,7 +4,7 @@
 
 `node_alive_server` checks if all nodes in the ROS graph are still alive, and publishes the state of each node on the
 `diagnostics` topic. Every node that is in the graph is tracked, except hidden nodes and the nodes that match one of
-the `node_alive/neglect_nodes` patterns. A tracked node is alive while it is in the graph, and dead once it left it.
+the `neglect_nodes` patterns. A tracked node is alive while it is in the graph, and dead once it left it.
 Nodes that should be running can also be published on the `check_alive_nodes` topic, a node that never was in the
 graph did not start.
 

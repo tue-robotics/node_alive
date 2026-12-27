@@ -31,11 +31,12 @@ from node_alive_interfaces.srv import ListNodesAlive
 
 ### Launch files and parameters
 
-The executable, node name, topics (`diagnostics`, `check_alive_nodes`), service (`get_alive_nodes`) and parameters
-(`status_prefix`, `update_rate_hz`, `node_alive/neglect_nodes`) keep their names.
+The executable, node name, topics (`diagnostics`, `check_alive_nodes`), service (`get_alive_nodes`) and the
+parameters `status_prefix` and `update_rate_hz` keep their names.
 
-`node_alive/neglect_nodes` was a global parameter, it is a parameter of the node now. A parameter file only needs the
-ROS 2 wrapping, the parameter name stays the same:
+`node_alive/neglect_nodes` was a global parameter. It is a parameter of the node now, named `neglect_nodes`: the
+`node_alive/` prefix only kept the global name apart from other packages. A parameter file gets the ROS 2 wrapping
+and the new name. The server ignores the old name, so a file that keeps it neglects no nodes:
 
 ```yaml
 # before
@@ -44,7 +45,7 @@ node_alive/neglect_nodes: ['*rviz*', '*dashboard*']
 # after
 /**:
   ros__parameters:
-    node_alive/neglect_nodes: ['*rviz*', '*dashboard*']
+    neglect_nodes: ['*rviz*', '*dashboard*']
 ```
 
 ```xml
@@ -79,7 +80,7 @@ ROS 1 asked the master for the registered nodes (`rosnode.get_node_names`) and p
 | Published on `check_alive_nodes`, never started | `NotStarted`, ERROR | `NotStarted`, ERROR |
 
 ROS 2 can't tell a node that stopped cleanly from a node that crashed: both leave the graph. A node that is expected
-to stop, e.g. a challenge or a tool started by hand, has to match one of the `node_alive/neglect_nodes` patterns, or it
+to stop, e.g. a challenge or a tool started by hand, has to match one of the `neglect_nodes` patterns, or it
 stays an error in the diagnostics. `NodeState.Removed` still exists, but isn't reported anymore.
 
 - Hidden nodes, whose name starts with `_` like the nodes of the `ros2` command line tools, aren't tracked and aren't
@@ -139,8 +140,9 @@ migration.
 
 | Repository | File | Needed change |
 |---|---|---|
-| robot_launch_files | `launch/diagnostics/diagnostics.launch.py` | None: it starts `node_alive_server` with the bringup's neglect file, which is what this version expects |
-| amigo_bringup, hero_bringup, sergio_bringup | `parameters/diagnostics/node_alive_neglect_nodes.yaml` | Wrap in `/**: ros__parameters:`, see above (robot_launch_files' `docs/ros2_migration.md` lists it as "wrap only") |
+| robot_launch_files | `launch/diagnostics/diagnostics.launch.py` | None: it starts `node_alive_server` with the bringup's neglect file |
+| robot_launch_files | `docs/ros2_migration.md` | Its row for `diagnostics/node_alive_neglect_nodes.yaml` says "wrap only"; it needs the rename too |
+| amigo_bringup, hero_bringup, sergio_bringup | `parameters/diagnostics/node_alive_neglect_nodes.yaml` | Wrap in `/**: ros__parameters:` and rename `node_alive/neglect_nodes` to `neglect_nodes`, see above |
 | amigo_bringup, hero_bringup, sergio_bringup | `parameters/diagnostics/aggegrator.yaml` | None for node_alive: the `node_alive` prefix of the statuses is the same. The file needs the ROS 2 wrapping for the aggregator |
 | tue_mobile_ui | `amigo_mobile_ui/app/scripts/ros-connect-amigo.js` | Service type `node_alive/ListNodesAlive` becomes `node_alive_interfaces/srv/ListNodesAlive` |
 | pico_bringup | `launch/start_old.launch` | ROS 1 only, includes `server.launch`, which is `server.launch.py` now |
